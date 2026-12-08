@@ -1,0 +1,51 @@
+{
+  "provider": "aws",
+  "note": "DEMO inventory — fake data only. Replace with your own inventory.",
+  "buckets": [
+    {
+      "name": "shop-backups-demo",
+      "public": true,
+      "encryption": false,
+      "versioning": false,
+      "logging": false,
+      "objects": [
+        {"key": "database-backup.sql", "public": true},
+        {"key": "invoices-2026.zip", "public": false}
+      ]
+    },
+    {
+      "name": "shop-website-demo",
+      "public": false,
+      "encryption": true,
+      "versioning": true,
+      "logging": true,
+      "objects": [
+        {"key": "index.html", "public": false}
+      ]
+    },
+    {
+      "name": "old-photos-demo",
+      "public": false,
+      "encryption": false,
+      "versioning": true,
+      "logging": false,
+      "objects": []
+    }
+  ],
+  "access_keys": [
+    {
+      "user": "deploy-bot",
+      "key_id": "AKIADEMOEXAMPLE0001",
+      "age_days": 412,
+      "last_used_days": 187,
+      "active": true
+    },
+    {
+      "user": "kadim-admin",
+      "key_id": "AKIADEMOEXAMPLE0002",
+      "age_days": 12,
+      "last_used_days": 1,
+      "active": true
+    }
+  ]
+}

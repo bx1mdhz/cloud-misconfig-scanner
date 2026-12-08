@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cloud Misconfiguration Scanner</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<main>
+  <h1>☁️ Cloud Misconfiguration Scanner <small>v1</small></h1>
+  <p class="warning"><strong>Defensive use only.</strong> Only scan cloud storage
+  you own or have written permission to check. The scanner only reads
+  settings — it never changes a bucket, a file, or a key.</p>
+
+  {% if message %}<p class="message">{{ message }}</p>{% endif %}
+
+  <form action="{{ url_for('do_scan') }}" method="post" class="card">
+    <div class="row">
+      <label><input type="radio" name="mode" value="demo" checked> Demo inventory (fake data, no account needed)</label>
+      <label><input type="radio" name="mode" value="paste"> Paste my own inventory JSON</label>
+      <label><input type="radio" name="mode" value="aws" {% if not aws_available %}disabled{% endif %}> Live AWS S3 {% if not aws_available %}(needs AWS env credentials){% endif %}</label>
+    </div>
+    <label>Inventory JSON (only for "paste" mode)</label>
+    <textarea name="inventory_json" rows="8" style="width:100%;background:#0d1117;color:#e6edf3;border:1px solid #30363d;border-radius:6px;padding:0.6rem;box-sizing:border-box;" placeholder='{"buckets": [{"name": "my-bucket", "public": false, "encryption": true, "versioning": true, "logging": true, "objects": []}], "access_keys": []}'></textarea>
+    <button type="submit">Scan</button>
+  </form>
+
+  <p class="card">Inventory format: <code>buckets</code> with <code>name</code>,
+  <code>public</code>, <code>encryption</code>, <code>versioning</code>,
+  <code>logging</code> and <code>objects</code> (each with <code>key</code> and
+  <code>public</code>); <code>access_keys</code> with <code>user</code>,
+  <code>age_days</code>, <code>last_used_days</code> and <code>active</code>.
+  See <code>demo_inventory.json</code> for an example.</p>
+
+  {% if result %}
+  <section class="card">
+    <h2>Score: {{ result.score }}/100 <span class="sub">— {{ result.target }}</span></h2>
+    <table>
+      <tr><th>Check</th><th>Status</th><th>Evidence</th><th>Fix</th></tr>
+      {% for c in result.checks %}
+      <tr>
+        <td><strong>{{ c.title }}</strong><br><small>{{ c.severity }} · -{{ c.weight }}</small></td>
+        <td>{% if not c.applicable %}n/a{% elif c.passed %}<span class="pass">PASS</span>{% else %}<span class="fail">FAIL</span>{% endif %}</td>
+        <td>{{ c.evidence }}</td>
+        <td>{{ c.fix }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+    {% if result.findings %}
+    <h3>Findings ({{ result.findings|length }})</h3>
+    <ul>
+      {% for f in result.findings %}
+      <li><strong>{{ f.severity }}</strong> — {{ f.resource }}: {{ f.issue }}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+    <p><a href="{{ url_for('report', scan_id=result.id) }}">View report</a> ·
+       <a href="{{ url_for('report', scan_id=result.id, format='md') }}">Download Markdown report</a></p>
+  </section>
+  {% endif %}
+
+  {% if scans %}
+  <section class="card">
+    <h2>Recent scans</h2>
+    <ul>
+      {% for s in scans %}
+      <li><a href="{{ url_for('report', scan_id=s.id) }}">#{{ s.id }} — {{ s.target }} — {{ s.score }}/100</a> <small>{{ s.created_at }}</small></li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  <footer class="signature"><img src="{{ url_for('static', filename='signature.svg') }}" alt="Signature — KADIM Mohamed"><p>BY: KADIM Mohamed</p></footer>
+</main>
+</body>
+</html>
